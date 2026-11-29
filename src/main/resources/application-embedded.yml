@@ -1,0 +1,15 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  demo-data:
+    enabled: true
+
+logging:
+  level:
+    io.zonky.test: info

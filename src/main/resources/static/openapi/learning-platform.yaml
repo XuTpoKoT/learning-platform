@@ -1,0 +1,2926 @@
+openapi: 3.0.3
+info:
+  title: Learning Platform API
+  version: 1.0.0
+  description: REST API учебной платформы. Основные сущности — курсы, модули, уроки, задания, тесты и записи студентов.
+servers:
+  - url: http://localhost:8080
+    description: Локальный запуск
+security:
+  - basicAuth: []
+tags:
+  - name: Auth
+    description: Регистрация и текущий пользователь
+  - name: Users
+    description: Пользователи и профили
+  - name: Categories
+    description: Категории курсов
+  - name: Tags
+    description: Теги курсов
+  - name: Courses
+    description: Курсы, модули курса, отзывы и записи
+  - name: Modules
+    description: Модули курса, уроки и тесты модуля
+  - name: Lessons
+    description: Уроки, материалы и задания
+  - name: Assignments
+    description: Задания и решения студентов
+  - name: Submissions
+    description: Решения студентов и их проверка
+  - name: Quizzes
+    description: Тесты, вопросы и прохождение тестов
+  - name: Questions
+    description: Вопросы тестов
+  - name: Enrollments
+    description: Запись студентов на курсы
+  - name: Reviews
+    description: Отзывы о курсах
+  - name: Notifications
+    description: Уведомления пользователей
+  - name: Demo
+    description: Демонстрация ленивой загрузки Hibernate
+paths:
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Зарегистрировать студента
+      operationId: registerStudent
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Пользователь создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Получить текущего пользователя
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Текущий пользователь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/users:
+    get:
+      tags: [Users]
+      summary: Список пользователей
+      operationId: listUsers
+      responses:
+        '200':
+          description: Пользователи
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Users]
+      summary: Создать пользователя
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+      responses:
+        '201':
+          description: Пользователь создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Users]
+      summary: Получить пользователя по id
+      operationId: getUserById
+      responses:
+        '200':
+          description: Пользователь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Users]
+      summary: Обновить пользователя
+      operationId: updateUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+      responses:
+        '200':
+          description: Пользователь обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Users]
+      summary: Удалить пользователя
+      operationId: deleteUser
+      responses:
+        '204':
+          description: Пользователь удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/users/email/{email}:
+    get:
+      tags: [Users]
+      summary: Получить пользователя по email
+      operationId: getUserByEmail
+      parameters:
+        - name: email
+          in: path
+          required: true
+          schema:
+            type: string
+            format: email
+      responses:
+        '200':
+          description: Пользователь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/users/{id}/profile:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Users]
+      summary: Получить профиль пользователя
+      operationId: getUserProfile
+      responses:
+        '200':
+          description: Профиль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Users]
+      summary: Создать или обновить профиль
+      operationId: upsertUserProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+      responses:
+        '200':
+          description: Профиль сохранён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/categories:
+    get:
+      tags: [Categories]
+      summary: Список категорий
+      operationId: listCategories
+      responses:
+        '200':
+          description: Категории
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Categories]
+      summary: Создать категорию
+      operationId: createCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+      responses:
+        '201':
+          description: Категория создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/categories/{id}:
+    parameters:
+      - $ref: '#/components/parameters/CategoryId'
+    get:
+      tags: [Categories]
+      summary: Получить категорию
+      operationId: getCategoryById
+      responses:
+        '200':
+          description: Категория
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Categories]
+      summary: Обновить категорию
+      operationId: updateCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+      responses:
+        '200':
+          description: Категория обновлена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Categories]
+      summary: Удалить категорию
+      operationId: deleteCategory
+      responses:
+        '204':
+          description: Категория удалена
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/tags:
+    get:
+      tags: [Tags]
+      summary: Список тегов
+      operationId: listTags
+      responses:
+        '200':
+          description: Теги
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TagResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Tags]
+      summary: Создать тег
+      operationId: createTag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagRequest'
+      responses:
+        '201':
+          description: Тег создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/tags/{id}:
+    parameters:
+      - $ref: '#/components/parameters/TagId'
+    get:
+      tags: [Tags]
+      summary: Получить тег
+      operationId: getTagById
+      responses:
+        '200':
+          description: Тег
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Tags]
+      summary: Обновить тег
+      operationId: updateTag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagRequest'
+      responses:
+        '200':
+          description: Тег обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Tags]
+      summary: Удалить тег
+      operationId: deleteTag
+      responses:
+        '204':
+          description: Тег удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/courses:
+    get:
+      tags: [Courses]
+      summary: Поиск курсов
+      operationId: listCourses
+      parameters:
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: teacherId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: q
+          in: query
+          required: false
+          description: Поиск по названию курса
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 20
+        - name: sort
+          in: query
+          required: false
+          description: Сортировка в формате поле,направление
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: Страница курсов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageCourseResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Courses]
+      summary: Создать курс
+      operationId: createCourse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseCreateRequest'
+      responses:
+        '201':
+          description: Курс создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/courses/{id}:
+    parameters:
+      - $ref: '#/components/parameters/CourseId'
+    get:
+      tags: [Courses]
+      summary: Получить курс
+      operationId: getCourseById
+      responses:
+        '200':
+          description: Курс
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Courses]
+      summary: Обновить курс
+      operationId: updateCourse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseUpdateRequest'
+      responses:
+        '200':
+          description: Курс обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Courses]
+      summary: Удалить курс
+      operationId: deleteCourse
+      responses:
+        '204':
+          description: Курс удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/courses/{id}/modules:
+    parameters:
+      - $ref: '#/components/parameters/CourseId'
+    get:
+      tags: [Courses]
+      summary: Модули курса
+      operationId: listCourseModules
+      responses:
+        '200':
+          description: Модули
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModuleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Courses]
+      summary: Добавить модуль в курс
+      operationId: addCourseModule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleCreateRequest'
+      responses:
+        '201':
+          description: Модуль создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/courses/{id}/enrollments:
+    parameters:
+      - $ref: '#/components/parameters/CourseId'
+    get:
+      tags: [Courses]
+      summary: Записи на курс
+      operationId: listCourseEnrollments
+      responses:
+        '200':
+          description: Записи
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EnrollmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/courses/{id}/reviews:
+    parameters:
+      - $ref: '#/components/parameters/CourseId'
+    get:
+      tags: [Courses]
+      summary: Отзывы о курсе
+      operationId: listCourseReviews
+      responses:
+        '200':
+          description: Отзывы
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReviewResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Courses]
+      summary: Добавить отзыв о курсе
+      operationId: addCourseReview
+      parameters:
+        - $ref: '#/components/parameters/StudentIdQuery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewCreateRequest'
+      responses:
+        '201':
+          description: Отзыв создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/modules/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ModuleId'
+    get:
+      tags: [Modules]
+      summary: Получить модуль
+      operationId: getModuleById
+      responses:
+        '200':
+          description: Модуль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Modules]
+      summary: Обновить модуль
+      operationId: updateModule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleUpdateRequest'
+      responses:
+        '200':
+          description: Модуль обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Modules]
+      summary: Удалить модуль
+      operationId: deleteModule
+      responses:
+        '204':
+          description: Модуль удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/modules/{id}/lessons:
+    parameters:
+      - $ref: '#/components/parameters/ModuleId'
+    get:
+      tags: [Modules]
+      summary: Уроки модуля
+      operationId: listModuleLessons
+      responses:
+        '200':
+          description: Уроки
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LessonResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Modules]
+      summary: Добавить урок
+      operationId: addModuleLesson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonCreateRequest'
+      responses:
+        '201':
+          description: Урок создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/modules/{id}/quizzes:
+    parameters:
+      - $ref: '#/components/parameters/ModuleId'
+    get:
+      tags: [Modules]
+      summary: Тесты модуля
+      operationId: listModuleQuizzes
+      responses:
+        '200':
+          description: Тесты
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuizResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Modules]
+      summary: Создать тест модуля
+      operationId: addModuleQuiz
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizCreateRequest'
+      responses:
+        '201':
+          description: Тест создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/lessons/{id}:
+    parameters:
+      - $ref: '#/components/parameters/LessonId'
+    get:
+      tags: [Lessons]
+      summary: Получить урок
+      operationId: getLessonById
+      responses:
+        '200':
+          description: Урок
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Lessons]
+      summary: Обновить урок
+      operationId: updateLesson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonUpdateRequest'
+      responses:
+        '200':
+          description: Урок обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Lessons]
+      summary: Удалить урок
+      operationId: deleteLesson
+      responses:
+        '204':
+          description: Урок удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/lessons/{id}/materials:
+    parameters:
+      - $ref: '#/components/parameters/LessonId'
+    get:
+      tags: [Lessons]
+      summary: Материалы урока
+      operationId: listLessonMaterials
+      responses:
+        '200':
+          description: Материалы
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LessonMaterialResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Lessons]
+      summary: Добавить материал
+      operationId: addLessonMaterial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonMaterialRequest'
+      responses:
+        '201':
+          description: Материал создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonMaterialResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/lessons/materials/{materialId}:
+    delete:
+      tags: [Lessons]
+      summary: Удалить материал
+      operationId: deleteLessonMaterial
+      parameters:
+        - name: materialId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Материал удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/lessons/{id}/assignments:
+    parameters:
+      - $ref: '#/components/parameters/LessonId'
+    get:
+      tags: [Lessons]
+      summary: Задания урока
+      operationId: listLessonAssignments
+      responses:
+        '200':
+          description: Задания
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssignmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Lessons]
+      summary: Добавить задание
+      operationId: addLessonAssignment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentRequest'
+      responses:
+        '201':
+          description: Задание создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/assignments:
+    get:
+      tags: [Assignments]
+      summary: Задания урока
+      operationId: listAssignmentsByLesson
+      parameters:
+        - name: lessonId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Задания
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssignmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/assignments/{id}:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentId'
+    get:
+      tags: [Assignments]
+      summary: Получить задание
+      operationId: getAssignmentById
+      responses:
+        '200':
+          description: Задание
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Assignments]
+      summary: Обновить задание
+      operationId: updateAssignment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentRequest'
+      responses:
+        '200':
+          description: Задание обновлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Assignments]
+      summary: Удалить задание
+      operationId: deleteAssignment
+      responses:
+        '204':
+          description: Задание удалено
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/assignments/{id}/submissions:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentId'
+    get:
+      tags: [Assignments]
+      summary: Решения по заданию
+      operationId: listAssignmentSubmissions
+      responses:
+        '200':
+          description: Решения
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SubmissionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Assignments]
+      summary: Отправить решение
+      operationId: submitAssignment
+      parameters:
+        - $ref: '#/components/parameters/StudentIdQuery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmissionCreateRequest'
+      responses:
+        '201':
+          description: Решение принято
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/submissions:
+    get:
+      tags: [Submissions]
+      summary: Список решений
+      operationId: listSubmissions
+      parameters:
+        - name: assignmentId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: studentId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Решения
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SubmissionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/submissions/{id}:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionId'
+    get:
+      tags: [Submissions]
+      summary: Получить решение
+      operationId: getSubmissionById
+      responses:
+        '200':
+          description: Решение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Submissions]
+      summary: Удалить решение
+      operationId: deleteSubmission
+      responses:
+        '204':
+          description: Решение удалено
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/submissions/{id}/grade:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionId'
+    post:
+      tags: [Submissions]
+      summary: Оценить решение
+      operationId: gradeSubmission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmissionGradeRequest'
+      responses:
+        '200':
+          description: Решение оценено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/submissions/{id}/return:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionId'
+    post:
+      tags: [Submissions]
+      summary: Вернуть решение на доработку
+      operationId: returnSubmission
+      parameters:
+        - name: feedback
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Решение возвращено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/quizzes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/QuizId'
+    get:
+      tags: [Quizzes]
+      summary: Получить тест
+      operationId: getQuizById
+      responses:
+        '200':
+          description: Тест
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Quizzes]
+      summary: Обновить тест
+      operationId: updateQuiz
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizUpdateRequest'
+      responses:
+        '200':
+          description: Тест обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Quizzes]
+      summary: Удалить тест
+      operationId: deleteQuiz
+      responses:
+        '204':
+          description: Тест удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/quizzes/{id}/questions:
+    parameters:
+      - $ref: '#/components/parameters/QuizId'
+    get:
+      tags: [Quizzes]
+      summary: Вопросы теста
+      operationId: listQuizQuestions
+      responses:
+        '200':
+          description: Вопросы
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuestionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Quizzes]
+      summary: Добавить вопрос
+      operationId: addQuizQuestion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionCreateRequest'
+      responses:
+        '201':
+          description: Вопрос создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/quizzes/{id}/submit:
+    parameters:
+      - $ref: '#/components/parameters/QuizId'
+    post:
+      tags: [Quizzes]
+      summary: Пройти тест
+      operationId: submitQuiz
+      parameters:
+        - $ref: '#/components/parameters/StudentIdQuery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizSubmitRequest'
+      responses:
+        '201':
+          description: Результат теста сохранён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizSubmissionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/quizzes/{id}/results:
+    parameters:
+      - $ref: '#/components/parameters/QuizId'
+    get:
+      tags: [Quizzes]
+      summary: Результаты теста
+      operationId: listQuizResults
+      responses:
+        '200':
+          description: Результаты
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuizSubmissionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/quiz-submissions:
+    get:
+      tags: [Quizzes]
+      summary: Результаты тестов
+      operationId: listQuizSubmissions
+      parameters:
+        - name: quizId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: studentId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Результаты
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuizSubmissionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/quiz-submissions/{id}:
+    get:
+      tags: [Quizzes]
+      summary: Результат теста
+      operationId: getQuizSubmissionById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Результат
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizSubmissionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/questions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    get:
+      tags: [Questions]
+      summary: Получить вопрос
+      operationId: getQuestionById
+      responses:
+        '200':
+          description: Вопрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Questions]
+      summary: Обновить вопрос
+      operationId: updateQuestion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionUpdateRequest'
+      responses:
+        '200':
+          description: Вопрос обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Questions]
+      summary: Удалить вопрос
+      operationId: deleteQuestion
+      responses:
+        '204':
+          description: Вопрос удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/enrollments:
+    get:
+      tags: [Enrollments]
+      summary: Список записей
+      operationId: listEnrollments
+      parameters:
+        - name: studentId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: courseId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Записи
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EnrollmentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Enrollments]
+      summary: Записать студента на курс
+      operationId: createEnrollment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollmentCreateRequest'
+      responses:
+        '201':
+          description: Запись создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/enrollments/{id}:
+    parameters:
+      - $ref: '#/components/parameters/EnrollmentId'
+    get:
+      tags: [Enrollments]
+      summary: Получить запись
+      operationId: getEnrollmentById
+      responses:
+        '200':
+          description: Запись
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Enrollments]
+      summary: Отписать студента от курса
+      operationId: deleteEnrollment
+      responses:
+        '204':
+          description: Запись удалена
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/enrollments/{id}/complete:
+    parameters:
+      - $ref: '#/components/parameters/EnrollmentId'
+    patch:
+      tags: [Enrollments]
+      summary: Завершить курс
+      operationId: completeEnrollment
+      responses:
+        '200':
+          description: Курс завершён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/enrollments/{id}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/EnrollmentId'
+    patch:
+      tags: [Enrollments]
+      summary: Отменить запись
+      operationId: cancelEnrollment
+      responses:
+        '200':
+          description: Запись отменена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/reviews:
+    get:
+      tags: [Reviews]
+      summary: Список отзывов
+      operationId: listReviews
+      parameters:
+        - name: courseId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: studentId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Отзывы
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReviewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Reviews]
+      summary: Создать отзыв
+      operationId: createReview
+      parameters:
+        - $ref: '#/components/parameters/CourseIdQuery'
+        - $ref: '#/components/parameters/StudentIdQuery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewCreateRequest'
+      responses:
+        '201':
+          description: Отзыв создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/reviews/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ReviewId'
+    get:
+      tags: [Reviews]
+      summary: Получить отзыв
+      operationId: getReviewById
+      responses:
+        '200':
+          description: Отзыв
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Reviews]
+      summary: Обновить отзыв
+      operationId: updateReview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewUpdateRequest'
+      responses:
+        '200':
+          description: Отзыв обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Reviews]
+      summary: Удалить отзыв
+      operationId: deleteReview
+      responses:
+        '204':
+          description: Отзыв удалён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/notifications:
+    get:
+      tags: [Notifications]
+      summary: Уведомления пользователя
+      operationId: listNotifications
+      parameters:
+        - $ref: '#/components/parameters/RecipientIdQuery'
+      responses:
+        '200':
+          description: Уведомления
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Notifications]
+      summary: Создать уведомление
+      operationId: createNotification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationCreateRequest'
+      responses:
+        '201':
+          description: Уведомление создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/notifications/unread-count:
+    get:
+      tags: [Notifications]
+      summary: Количество непрочитанных уведомлений
+      operationId: getUnreadNotificationCount
+      parameters:
+        - $ref: '#/components/parameters/RecipientIdQuery'
+      responses:
+        '200':
+          description: Количество
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnreadCountResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/notifications/{id}/read:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    patch:
+      tags: [Notifications]
+      summary: Отметить уведомление прочитанным
+      operationId: markNotificationRead
+      responses:
+        '200':
+          description: Уведомление обновлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/notifications/read-all:
+    patch:
+      tags: [Notifications]
+      summary: Отметить все уведомления прочитанными
+      operationId: markAllNotificationsRead
+      parameters:
+        - $ref: '#/components/parameters/RecipientIdQuery'
+      responses:
+        '204':
+          description: Уведомления обновлены
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/notifications/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    delete:
+      tags: [Notifications]
+      summary: Удалить уведомление
+      operationId: deleteNotification
+      responses:
+        '204':
+          description: Уведомление удалено
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/demo/lazy/{courseId}/inside:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdPath'
+    get:
+      tags: [Demo]
+      summary: Загрузить модули внутри транзакции
+      operationId: lazyInsideTransaction
+      responses:
+        '200':
+          description: Модули загружены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LazyDemoResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/demo/lazy/{courseId}/outside:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdPath'
+    get:
+      tags: [Demo]
+      summary: Обращение к ленивой коллекции вне транзакции
+      operationId: lazyOutsideTransaction
+      responses:
+        '200':
+          description: Модули загружены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LazyDemoResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/demo/lazy/{courseId}/entity-graph:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdPath'
+    get:
+      tags: [Demo]
+      summary: Загрузить модули через EntityGraph
+      operationId: lazyEntityGraph
+      responses:
+        '200':
+          description: Модули загружены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LazyDemoResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+  parameters:
+    UserId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    CategoryId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    TagId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    CourseId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    CourseIdPath:
+      name: courseId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ModuleId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    LessonId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    AssignmentId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    SubmissionId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    QuizId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    EnrollmentId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ReviewId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    StudentIdQuery:
+      name: studentId
+      in: query
+      required: true
+      schema:
+        type: integer
+        format: int64
+    CourseIdQuery:
+      name: courseId
+      in: query
+      required: true
+      schema:
+        type: integer
+        format: int64
+    RecipientIdQuery:
+      name: recipientId
+      in: query
+      required: true
+      schema:
+        type: integer
+        format: int64
+  responses:
+    BadRequest:
+      description: Некорректный запрос или ошибка валидации
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Unauthorized:
+      description: Требуется аутентификация
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Forbidden:
+      description: Недостаточно прав
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    NotFound:
+      description: Объект не найден
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Conflict:
+      description: Конфликт данных или нарушение ограничения
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    InternalServerError:
+      description: Внутренняя ошибка сервера
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+  schemas:
+    Role:
+      type: string
+      enum: [STUDENT, TEACHER, ADMIN]
+    EnrollmentStatus:
+      type: string
+      enum: [ACTIVE, COMPLETED, CANCELLED]
+    QuestionType:
+      type: string
+      enum: [SINGLE_CHOICE, MULTIPLE_CHOICE]
+    SubmissionStatus:
+      type: string
+      enum: [SUBMITTED, GRADED, RETURNED]
+    NotificationType:
+      type: string
+      enum: [ENROLLMENT, ASSIGNMENT, QUIZ, SYSTEM]
+    ProblemDetail:
+      type: object
+      required: [title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+        hint:
+          type: string
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        email:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          format: email
+          maxLength: 255
+        password:
+          type: string
+          minLength: 6
+          pattern: '.*\S.*'
+          maxLength: 100
+        phone:
+          type: string
+    UserCreateRequest:
+      type: object
+      required: [name, email, password, role]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        email:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          format: email
+          maxLength: 255
+        password:
+          type: string
+          minLength: 6
+          pattern: '.*\S.*'
+          maxLength: 100
+        role:
+          $ref: '#/components/schemas/Role'
+        phone:
+          type: string
+    UserUpdateRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        email:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          format: email
+          maxLength: 255
+        phone:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+    UserResponse:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/Role'
+        phone:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        profile:
+          $ref: '#/components/schemas/ProfileResponse'
+    ProfileRequest:
+      type: object
+      properties:
+        bio:
+          type: string
+          maxLength: 2000
+        avatarUrl:
+          type: string
+          maxLength: 500
+        location:
+          type: string
+        phone:
+          type: string
+        birthDate:
+          type: string
+          format: date
+    ProfileResponse:
+      type: object
+      required: [id, userId]
+      properties:
+        id:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        location:
+          type: string
+        phone:
+          type: string
+        birthDate:
+          type: string
+          format: date
+    CategoryRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+    CategoryResponse:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+    TagRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+    TagResponse:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+    CourseCreateRequest:
+      type: object
+      required: [title, categoryId, teacherId]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 4000
+        duration:
+          type: string
+          maxLength: 100
+        startDate:
+          type: string
+          format: date
+        categoryId:
+          type: integer
+          format: int64
+        teacherId:
+          type: integer
+          format: int64
+        tags:
+          type: array
+          items:
+            type: string
+    CourseUpdateRequest:
+      type: object
+      required: [title, categoryId, teacherId]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 4000
+        duration:
+          type: string
+          maxLength: 100
+        startDate:
+          type: string
+          format: date
+        categoryId:
+          type: integer
+          format: int64
+        teacherId:
+          type: integer
+          format: int64
+        tags:
+          type: array
+          items:
+            type: string
+    CourseResponse:
+      type: object
+      required: [id, title, categoryId, categoryName, teacherId, teacherName, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        duration:
+          type: string
+        startDate:
+          type: string
+          format: date
+        categoryId:
+          type: integer
+          format: int64
+        categoryName:
+          type: string
+        teacherId:
+          type: integer
+          format: int64
+        teacherName:
+          type: string
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagResponse'
+        createdAt:
+          type: string
+          format: date-time
+    PageCourseResponse:
+      type: object
+      required: [content, totalElements, totalPages, number, size, first, last, empty]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseResponse'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        number:
+          type: integer
+        size:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+        empty:
+          type: boolean
+    ModuleCreateRequest:
+      type: object
+      required: [title, orderIndex]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        orderIndex:
+          type: integer
+          minimum: 1
+        description:
+          type: string
+          maxLength: 4000
+    ModuleUpdateRequest:
+      type: object
+      required: [title, orderIndex]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        orderIndex:
+          type: integer
+          minimum: 1
+        description:
+          type: string
+          maxLength: 4000
+    ModuleResponse:
+      type: object
+      required: [id, courseId, courseTitle, title, orderIndex]
+      properties:
+        id:
+          type: integer
+          format: int64
+        courseId:
+          type: integer
+          format: int64
+        courseTitle:
+          type: string
+        title:
+          type: string
+        orderIndex:
+          type: integer
+        description:
+          type: string
+    LessonCreateRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        content:
+          type: string
+        videoUrl:
+          type: string
+          maxLength: 500
+        orderIndex:
+          type: integer
+    LessonUpdateRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        content:
+          type: string
+        videoUrl:
+          type: string
+          maxLength: 500
+        orderIndex:
+          type: integer
+    LessonResponse:
+      type: object
+      required: [id, moduleId, moduleTitle, title]
+      properties:
+        id:
+          type: integer
+          format: int64
+        moduleId:
+          type: integer
+          format: int64
+        moduleTitle:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        videoUrl:
+          type: string
+        orderIndex:
+          type: integer
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonMaterialResponse'
+    LessonMaterialRequest:
+      type: object
+      required: [title, url]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        url:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 500
+        description:
+          type: string
+          maxLength: 1000
+    LessonMaterialResponse:
+      type: object
+      required: [id, lessonId, title, url]
+      properties:
+        id:
+          type: integer
+          format: int64
+        lessonId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        url:
+          type: string
+        description:
+          type: string
+    AssignmentRequest:
+      type: object
+      required: [title, maxScore]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+        maxScore:
+          type: integer
+          minimum: 1
+    AssignmentResponse:
+      type: object
+      required: [id, lessonId, lessonTitle, title, maxScore]
+      properties:
+        id:
+          type: integer
+          format: int64
+        lessonId:
+          type: integer
+          format: int64
+        lessonTitle:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+        maxScore:
+          type: integer
+    EnrollmentCreateRequest:
+      type: object
+      required: [studentId, courseId]
+      properties:
+        studentId:
+          type: integer
+          format: int64
+        courseId:
+          type: integer
+          format: int64
+    EnrollmentResponse:
+      type: object
+      required: [id, studentId, studentName, courseId, courseTitle, enrolledAt, status]
+      properties:
+        id:
+          type: integer
+          format: int64
+        studentId:
+          type: integer
+          format: int64
+        studentName:
+          type: string
+        courseId:
+          type: integer
+          format: int64
+        courseTitle:
+          type: string
+        enrolledAt:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/EnrollmentStatus'
+        completedAt:
+          type: string
+          format: date-time
+    SubmissionCreateRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+    SubmissionGradeRequest:
+      type: object
+      required: [score]
+      properties:
+        score:
+          type: integer
+          minimum: 0
+        feedback:
+          type: string
+          maxLength: 4000
+    SubmissionResponse:
+      type: object
+      required: [id, assignmentId, assignmentTitle, studentId, studentName, submittedAt, content, status]
+      properties:
+        id:
+          type: integer
+          format: int64
+        assignmentId:
+          type: integer
+          format: int64
+        assignmentTitle:
+          type: string
+        studentId:
+          type: integer
+          format: int64
+        studentName:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
+        content:
+          type: string
+        score:
+          type: integer
+        feedback:
+          type: string
+        status:
+          $ref: '#/components/schemas/SubmissionStatus'
+    ReviewCreateRequest:
+      type: object
+      required: [rating]
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          maxLength: 2000
+    ReviewUpdateRequest:
+      type: object
+      required: [rating]
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          maxLength: 2000
+    ReviewResponse:
+      type: object
+      required: [id, courseId, courseTitle, studentId, studentName, rating, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        courseId:
+          type: integer
+          format: int64
+        courseTitle:
+          type: string
+        studentId:
+          type: integer
+          format: int64
+        studentName:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    QuizCreateRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        timeLimit:
+          type: integer
+          minimum: 1
+        courseId:
+          type: integer
+          format: int64
+    QuizUpdateRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        timeLimit:
+          type: integer
+          minimum: 1
+        courseId:
+          type: integer
+          format: int64
+    QuizResponse:
+      type: object
+      required: [id, title, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        moduleId:
+          type: integer
+          format: int64
+        moduleTitle:
+          type: string
+        courseId:
+          type: integer
+          format: int64
+        courseTitle:
+          type: string
+        title:
+          type: string
+        timeLimit:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    AnswerOptionRequest:
+      type: object
+      required: [text, correct]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 1000
+        correct:
+          type: boolean
+        orderIndex:
+          type: integer
+    AnswerOptionResponse:
+      type: object
+      required: [id, questionId, text, correct, orderIndex]
+      properties:
+        id:
+          type: integer
+          format: int64
+        questionId:
+          type: integer
+          format: int64
+        text:
+          type: string
+        correct:
+          type: boolean
+        orderIndex:
+          type: integer
+    QuestionCreateRequest:
+      type: object
+      required: [text, type, points, options]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+        type:
+          $ref: '#/components/schemas/QuestionType'
+        points:
+          type: integer
+          minimum: 1
+        orderIndex:
+          type: integer
+        options:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AnswerOptionRequest'
+    QuestionUpdateRequest:
+      type: object
+      required: [text, type, points, options]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+        type:
+          $ref: '#/components/schemas/QuestionType'
+        points:
+          type: integer
+          minimum: 1
+        orderIndex:
+          type: integer
+        options:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AnswerOptionRequest'
+    QuestionResponse:
+      type: object
+      required: [id, quizId, text, type, points, options]
+      properties:
+        id:
+          type: integer
+          format: int64
+        quizId:
+          type: integer
+          format: int64
+        text:
+          type: string
+        type:
+          $ref: '#/components/schemas/QuestionType'
+        points:
+          type: integer
+        orderIndex:
+          type: integer
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnswerOptionResponse'
+    QuizSubmitRequest:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: object
+          minProperties: 1
+          description: Ключ — id вопроса, значение — выбранные id вариантов ответа
+          additionalProperties:
+            type: array
+            items:
+              type: integer
+              format: int64
+    QuizAnswerResponse:
+      type: object
+      required: [id, questionId, questionText, correct]
+      properties:
+        id:
+          type: integer
+          format: int64
+        questionId:
+          type: integer
+          format: int64
+        questionText:
+          type: string
+        selectedOptionId:
+          type: integer
+          format: int64
+        selectedOptionText:
+          type: string
+        correct:
+          type: boolean
+    QuizSubmissionResponse:
+      type: object
+      required: [id, quizId, quizTitle, studentId, studentName, score, maxScore, takenAt, answers]
+      properties:
+        id:
+          type: integer
+          format: int64
+        quizId:
+          type: integer
+          format: int64
+        quizTitle:
+          type: string
+        studentId:
+          type: integer
+          format: int64
+        studentName:
+          type: string
+        score:
+          type: integer
+        maxScore:
+          type: integer
+        takenAt:
+          type: string
+          format: date-time
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuizAnswerResponse'
+    NotificationCreateRequest:
+      type: object
+      required: [recipientId, title, type]
+      properties:
+        recipientId:
+          type: integer
+          format: int64
+        title:
+          type: string
+          minLength: 1
+          pattern: '.*\S.*'
+          maxLength: 255
+        message:
+          type: string
+        type:
+          $ref: '#/components/schemas/NotificationType'
+    NotificationResponse:
+      type: object
+      required: [id, recipientId, title, type, read, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        recipientId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          $ref: '#/components/schemas/NotificationType'
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    UnreadCountResponse:
+      type: object
+      required: [unread]
+      properties:
+        unread:
+          type: integer
+          format: int64
+    LazyDemoResponse:
+      type: object
+      required: [mode, modules]
+      properties:
+        mode:
+          type: string
+        modules:
+          type: array
+          items:
+            type: string

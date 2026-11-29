@@ -1,0 +1,28 @@
+spring:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+
+app:
+  demo-data:
+    enabled: false
+  cors:
+    allowed-origins: http://localhost:3000
+
+logging:
+  level:
+    org.hibernate.SQL: warn
+    org.flywaydb: info
